@@ -7,7 +7,7 @@
 <meta name="description" content="Interactive football statistics: current season, season archive, all-time tables and historical results.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e30613'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EK%3C/text%3E%3C/svg%3E">
 <title>Kicker Interactive Stats</title>
-<noscript><style>.stage,.ruler-head,.ruler{display:none}</style></noscript>
+<noscript><style>.stage{display:none}</style></noscript>
 <style>
 /* Layout: slim nav, short intro, one big "season stage" (rolling odometer number + that season's links), a ruler of all seasons, then link cards for all-time tables and history. Dark only, same red identity as the live site. */
 :root{
@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line);padding:34px max(var(--gutter),env(safe-
 </div>
 
 <div class="wrap" id="seasons">
-    <noscript><div class="wrap"><ul><li><a href="Season%2026-27/Saisonstatistiken%2026-27.html">Season Statistics 26/27</a></li><li><a href="Season%2025-26/Saisonstatistik%2025-26.html">Season Statistics 25/26</a></li><li><a href="Season%2024-25/Saisonstatistik%2024-25.html">Season Statistics 24/25</a></li><li><a href="Season%2023-24/Saisonstatistik%2023-24.html">Season Statistics 23/24</a></li><li><a href="Season%2022-23/Saisonstatistik%2022-23.html">Season Statistics 22/23</a></li><li><a href="Season%2021-22/Saisonstatistik%2021-22.html">Season Statistics 21/22</a></li><li><a href="Season%2020-21/Saisonstatistik%2020-21.html">Season Statistics 20/21</a></li></ul></div></noscript>
+    <noscript><div class="wrap"><ul><li><a href="Saisonstatistik.html">Season Statistics</a></li></ul></div></noscript>
     <section class="stage" id="stage" aria-label="Season picker">
         <div class="pattern" id="pattern"></div>
         <div class="pitch" id="pitch" aria-hidden="true">
@@ -216,14 +216,9 @@ footer{border-top:1px solid var(--line);padding:34px max(var(--gutter),env(safe-
             <div class="stage-main" id="dragZone">
                 <div class="stage-top">
                     <span class="badge" id="badge"></span>
-                    <span class="count" id="count"></span>
+                    
                 </div>
                 <div class="odo" id="odo" aria-hidden="true"></div>
-                <div class="stage-ctrl">
-                    <button class="arrow-btn" id="prev" type="button" aria-label="Previous season in the list">&larr;</button>
-                    <button class="arrow-btn" id="next" type="button" aria-label="Next season in the list">&rarr;</button>
-                    <span class="hint">&larr; &rarr; browse &middot; Enter open &middot; drag to swipe</span>
-                </div>
             </div>
             <div class="stage-side">
                 <h2 class="season-name" id="seasonName"></h2>
@@ -234,10 +229,6 @@ footer{border-top:1px solid var(--line);padding:34px max(var(--gutter),env(safe-
         <p class="sr" id="live" aria-live="polite"></p>
     </section>
 
-    <div class="ruler-head">
-        <h2>All seasons</h2>
-    </div>
-    <div class="ruler" id="ruler" role="group" aria-label="All seasons"></div>
 </div>
 
 <section class="band" id="more" style="margin-top:34px">
@@ -275,7 +266,7 @@ footer{border-top:1px solid var(--line);padding:34px max(var(--gutter),env(safe-
 
 <div class="cmd" id="cmd">
     <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Jump to a page">
-        <input id="cmdInput" type="text" placeholder="Type a season, for example 24/25" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false">
+        <input id="cmdInput" type="text" placeholder="Type a page, for example all-time" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off" spellcheck="false">
         <ul id="cmdList" role="listbox" aria-label="Results"></ul>
         <div class="cmd-foot"><span>&uarr;&darr; move</span><span>Enter select</span><span>Esc close</span></div>
     </div>
@@ -287,19 +278,11 @@ footer{border-top:1px solid var(--line);padding:34px max(var(--gutter),env(safe-
 
 /* ---------------------------------------------
    CONFIG - edit here when a new season starts
-   1. Change CURRENT
-   2. Add the finished season at the TOP of SEASONS
-   Files are expected at: Season <key>/<file>
+   Just change CURRENT (older seasons live inside Saisonstatistik.html;
+   add the finished season at the top of SEASONS there).
 --------------------------------------------- */
-var CURRENT={key:'26-27',links:[{title:'Season Statistics',file:'Saisonstatistiken 26-27.html'}]};
-var SEASONS=[
-    {key:'25-26',links:[{title:'Season Statistics',file:'Saisonstatistik 25-26.html'}]},
-    {key:'24-25',links:[{title:'Season Statistics',file:'Saisonstatistik 24-25.html'}]},
-    {key:'23-24',links:[{title:'Season Statistics',file:'Saisonstatistik 23-24.html'}]},
-    {key:'22-23',links:[{title:'Season Statistics',file:'Saisonstatistik 22-23.html'}]},
-    {key:'21-22',links:[{title:'Season Statistics',file:'Saisonstatistik 21-22.html'}]},
-    {key:'20-21',links:[{title:'Season Statistics',file:'Saisonstatistik 20-21.html'}]}
-];
+var PAGE='Saisonstatistik.html';
+var CURRENT={key:'26-27'};
 
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -308,9 +291,8 @@ function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 
-var ALL=[{key:CURRENT.key,links:CURRENT.links,current:true}].concat(SEASONS);
+var ALL=[{key:CURRENT.key,current:true,links:[{title:'Season Statistics',sub:'Charts, tables and bar race. Switch seasons and compare inside.',href:PAGE}]}];
 function label(k){return k.replace('-','/')}
-function pathOf(key,file){return 'Season '+key+'/'+file}
 
 /* each season gets its own mowing-stripe pattern, derived from its key */
 function art(key){
@@ -336,16 +318,6 @@ function setOdo(key){
     slots.forEach(function(el,i){el.style.setProperty('--d',digits[i])});
 }
 
-/* ---------- ruler ---------- */
-var ruler=$('#ruler');
-ruler.innerHTML=ALL.map(function(s,i){
-    var a=art(s.key);
-    return '<button class="rs" type="button" data-i="'+i+'" aria-pressed="false" aria-label="Season '+label(s.key)+(s.current?', current':'')+'">'+
-        '<small'+(s.current?' class="live"':'')+'>'+(s.current?'Live':'Season')+'</small><b>'+label(s.key)+'</b>'+
-        '<div class="thumb" style="--a:'+a.ang+'deg;--tw:'+Math.round(a.w/6)+'px"></div></button>';
-}).join('');
-var rsBtns=$$('.rs',ruler);
-
 /* ---------- selection ---------- */
 var idx=0,stage=$('#stage'),pattern=$('#pattern'),pitch=$('#pitch');
 function applyArt(key){
@@ -366,17 +338,10 @@ function render(i,first){
     $('#seasonSub').textContent=s.current?'Season in progress. Statistics are updated as matches are played.':'Completed season.';
     $('#badge').className='badge'+(s.current?' live':'');
     $('#badge').innerHTML='<i></i>'+(s.current?'Live season':'Archive');
-    $('#count').textContent=(idx+1)+' of '+ALL.length;
     $('#links').innerHTML=s.links.map(function(l,j){
-        var p=pathOf(s.key,l.file);
-        return '<a class="lbtn spot'+(j===0?' primary':'')+'" href="'+encodeURI('./'+p)+'"><span><b>'+l.title+'</b><small>'+l.file+'</small></span><i aria-hidden="true">→</i></a>';
+        return '<a class="lbtn spot'+(j===0?' primary':'')+'" href="'+encodeURI('./'+l.href)+'"><span><b>'+l.title+'</b><small>'+l.sub+'</small></span><i aria-hidden="true">→</i></a>';
     }).join('');
-    rsBtns.forEach(function(b,n){b.setAttribute('aria-pressed',String(n===idx))});
-    var b=rsBtns[idx];
-    if(b)ruler.scrollTo({left:b.offsetLeft-(ruler.clientWidth-b.offsetWidth)/2,behavior:(first||reduce)?'auto':'smooth'});
-    $('#prev').disabled=idx===0;$('#next').disabled=idx===ALL.length-1;
     $('#live').textContent='Season '+label(s.key)+(s.current?', current season':'')+', '+s.links.length+(s.links.length===1?' page':' pages');
-    try{history.replaceState(null,'','#'+s.key)}catch(e){}
 }
 function fromHash(){
     var h=(location.hash||'').slice(1);
@@ -386,23 +351,7 @@ function fromHash(){
 var start=fromHash();
 render(start>-1?start:0,true);
 requestAnimationFrame(function(){requestAnimationFrame(function(){odo.classList.add('ready')})});
-window.addEventListener('hashchange',function(){var i=fromHash();if(i>-1&&i!==idx)render(i)});
 
-ruler.addEventListener('click',function(e){var b=e.target.closest('.rs');if(b)render(+b.dataset.i)});
-$('#prev').addEventListener('click',function(){render(idx-1)});
-$('#next').addEventListener('click',function(){render(idx+1)});
-
-/* swipe / drag on the big number */
-(function(){
-    var z=$('#dragZone'),x0=null;
-    z.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;x0=e.clientX});
-    window.addEventListener('pointerup',function(e){
-        if(x0===null)return;
-        var dx=e.clientX-x0;x0=null;
-        if(Math.abs(dx)>48)render(idx+(dx<0?1:-1));
-    });
-    window.addEventListener('pointercancel',function(){x0=null});
-})();
 
 /* ---------- spotlight ---------- */
 document.addEventListener('pointermove',function(e){
@@ -414,7 +363,7 @@ document.addEventListener('pointermove',function(e){
 
 /* ---------- command palette ---------- */
 var CMD=[];
-ALL.forEach(function(s,i){CMD.push({l:'Season '+label(s.key)+(s.current?' (current)':''),h:'Go to season',season:i,k:s.key+' '+(s.current?'current live':'archive')})});
+CMD.push({l:'Season Statistics '+label(CURRENT.key),h:'Current season and archive',file:PAGE,k:'season statistics current live archive compare'});
 CMD.push({l:'All-Time Table',h:'Ewige Tabelle.html',file:'Ewige Tabellen/Ewige Tabelle.html',k:'all-time ewige tabelle'});
 CMD.push({l:'Final Standings',h:'Endplatzierungen.html',file:'Endplatzierungen.html',k:'history standings'});
 CMD.push({l:'Winning Teams',h:'winning-teams.html',file:'Winning Teams/winning-teams.html',k:'champions history'});
@@ -464,9 +413,7 @@ document.addEventListener('keydown',function(e){
     if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
     if(e.key==='/'){e.preventDefault();openCmd();return}
     if(e.altKey||e.ctrlKey||e.metaKey)return;
-    if(e.key==='ArrowLeft'&&(t==='BODY'||e.target.closest('#seasons'))){e.preventDefault();render(idx-1)}
-    else if(e.key==='ArrowRight'&&(t==='BODY'||e.target.closest('#seasons'))){e.preventDefault();render(idx+1)}
-    else if(e.key==='Enter'&&t==='BODY'){var a=$('#links a');if(a)a.click()}
+    if(e.key==='Enter'&&t==='BODY'){var a=$('#links a');if(a)a.click()}
 });
 
 })();
